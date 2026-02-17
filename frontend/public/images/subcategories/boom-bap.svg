@@ -1,0 +1,14 @@
+<svg width="960" height="540" viewBox="0 0 960 540" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g3" x1="0" y1="0" x2="960" y2="540" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3A2316"/>
+      <stop offset="1" stop-color="#A05F2D"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" rx="30" fill="url(#g3)"/>
+  <rect x="72" y="84" width="250" height="250" fill="#00000022"/>
+  <rect x="108" y="120" width="178" height="178" fill="#00000022"/>
+  <text x="380" y="145" fill="#FFEAD4" font-family="Space Grotesk, sans-serif" font-size="34" font-weight="600">SUBCATEGORY</text>
+  <text x="380" y="285" fill="#FFFFFF" font-family="Space Grotesk, sans-serif" font-size="86" font-weight="700">BOOM BAP</text>
+  <text x="380" y="350" fill="#F5D9BD" font-family="IBM Plex Mono, monospace" font-size="26">vinyl crackle / punch drums / classic rap</text>
+</svg>

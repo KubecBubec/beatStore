@@ -1,0 +1,13 @@
+<svg width="960" height="540" viewBox="0 0 960 540" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g4" x1="0" y1="0" x2="960" y2="540" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#272253"/>
+      <stop offset="1" stop-color="#7646A6"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" rx="30" fill="url(#g4)"/>
+  <ellipse cx="770" cy="390" rx="190" ry="110" fill="#00000022"/>
+  <text x="72" y="145" fill="#E6DCFF" font-family="Space Grotesk, sans-serif" font-size="34" font-weight="600">SUBCATEGORY</text>
+  <text x="72" y="285" fill="#FFFFFF" font-family="Space Grotesk, sans-serif" font-size="114" font-weight="700">R&amp;B</text>
+  <text x="72" y="350" fill="#E3D7FF" font-family="IBM Plex Mono, monospace" font-size="26">smooth keys / warm bass / vocal space</text>
+</svg>

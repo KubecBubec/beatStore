@@ -1,0 +1,14 @@
+<svg width="960" height="540" viewBox="0 0 960 540" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g9" x1="0" y1="0" x2="960" y2="540" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#25303D"/>
+      <stop offset="1" stop-color="#64748B"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" rx="30" fill="url(#g9)"/>
+  <rect x="690" y="78" width="188" height="188" rx="20" fill="#FFFFFF1F"/>
+  <rect x="716" y="104" width="136" height="136" rx="12" fill="#0000001E"/>
+  <text x="72" y="145" fill="#DFE7F2" font-family="Space Grotesk, sans-serif" font-size="34" font-weight="600">SUBCATEGORY</text>
+  <text x="72" y="285" fill="#FFFFFF" font-family="Space Grotesk, sans-serif" font-size="114" font-weight="700">LO-FI</text>
+  <text x="72" y="350" fill="#DFE6F0" font-family="IBM Plex Mono, monospace" font-size="26">dusty tape / lazy drums / chill mood</text>
+</svg>

@@ -1,0 +1,13 @@
+<svg width="960" height="540" viewBox="0 0 960 540" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g10" x1="0" y1="0" x2="960" y2="540" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1F2937"/>
+      <stop offset="1" stop-color="#475569"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" rx="30" fill="url(#g10)"/>
+  <circle cx="795" cy="160" r="85" fill="#FFFFFF14"/>
+  <text x="72" y="145" fill="#E5EAF2" font-family="Space Grotesk, sans-serif" font-size="34" font-weight="600">SUBCATEGORY</text>
+  <text x="72" y="285" fill="#FFFFFF" font-family="Space Grotesk, sans-serif" font-size="114" font-weight="700">OTHER</text>
+  <text x="72" y="350" fill="#DEE4EC" font-family="IBM Plex Mono, monospace" font-size="26">experimental / hybrid / uncategorized</text>
+</svg>

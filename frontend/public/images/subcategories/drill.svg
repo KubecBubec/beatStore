@@ -1,0 +1,13 @@
+<svg width="960" height="540" viewBox="0 0 960 540" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g2" x1="0" y1="0" x2="960" y2="540" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0A2A44"/>
+      <stop offset="1" stop-color="#1474C2"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" rx="30" fill="url(#g2)"/>
+  <path d="M0 460L180 400L360 460L540 370L720 430L960 320V540H0V460Z" fill="#00000022"/>
+  <text x="72" y="145" fill="#D4EEFF" font-family="Space Grotesk, sans-serif" font-size="34" font-weight="600">SUBCATEGORY</text>
+  <text x="72" y="285" fill="#FFFFFF" font-family="Space Grotesk, sans-serif" font-size="114" font-weight="700">DRILL</text>
+  <text x="72" y="350" fill="#C9E7FF" font-family="IBM Plex Mono, monospace" font-size="26">sliding bass / dark brass / tension</text>
+</svg>

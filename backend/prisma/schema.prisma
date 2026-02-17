@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  pending
+  paid
+  expired
+  failed
+}
+
+enum PaymentProvider {
+  paypal
+  stripe
+  solana
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  googleId  String?  @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orders    Order[]
+}
+
+model Track {
+  id                String      @id @default(cuid())
+  slug              String      @unique
+  title             String
+  priceEur          Decimal     @db.Decimal(10, 2)
+  currency          String      @default("EUR")
+  coverUrl          String?
+  previewUrl        String?
+  fileUrl           String
+  stripePaymentLink String?
+  paypalPaymentLink String?
+  metadata          Json?
+  published         Boolean     @default(false)
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  orderItems        OrderItem[]
+}
+
+model Order {
+  id              String          @id @default(cuid())
+  userId          String?
+  buyerEmail      String
+  status          OrderStatus     @default(pending)
+  paymentProvider PaymentProvider
+  paymentRef      String?         @unique
+  totalEur        Decimal         @db.Decimal(10, 2)
+  currency        String          @default("EUR")
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  user            User?           @relation(fields: [userId], references: [id])
+  items           OrderItem[]
+  downloads       DownloadToken[]
+  solanaQuote     SolanaQuote?
+  paymentEvents   PaymentEvent[]
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  trackId   String
+  unitPrice Decimal  @db.Decimal(10, 2)
+  createdAt DateTime @default(now())
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  track     Track    @relation(fields: [trackId], references: [id], onDelete: Restrict)
+}
+
+model DownloadToken {
+  id          String   @id @default(cuid())
+  orderId     String
+  token       String   @unique
+  expiresAt   DateTime
+  maxDownloads Int     @default(3)
+  downloadCount Int    @default(0)
+  createdAt   DateTime @default(now())
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model SolanaQuote {
+  id                    String   @id @default(cuid())
+  orderId               String   @unique
+  invoicePublicKey      String
+  invoiceSecretEncrypted String
+  requiredLamports      BigInt
+  solPriceEur           Decimal  @db.Decimal(10, 4)
+  expiresAt             DateTime
+  paidSignature         String?
+  sweptSignature        String?
+  status                String   @default("pending")
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  order                 Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model PaymentEvent {
+  id          String   @id @default(cuid())
+  eventType   String
+  provider    String
+  orderId     String?
+  trackId     String?
+  status      String
+  payloadHash String?
+  meta        Json?
+  createdAt   DateTime @default(now())
+  order       Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+}

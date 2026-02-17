@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Default beat cover">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10203c"/>
+      <stop offset="100%" stop-color="#1b3d6f"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#grad)"/>
+  <circle cx="620" cy="180" r="140" fill="#f59e0b" fill-opacity="0.35"/>
+  <circle cx="190" cy="620" r="180" fill="#14b8a6" fill-opacity="0.25"/>
+  <rect x="120" y="120" width="560" height="560" rx="30" fill="#091427" stroke="#32558f" stroke-width="6"/>
+  <text x="160" y="360" fill="#e4edff" font-size="58" font-family="Space Grotesk, sans-serif" font-weight="700">BEATSTORE</text>
+  <text x="160" y="418" fill="#90acd7" font-size="34" font-family="IBM Plex Mono, monospace">TRACK PREVIEW</text>
+</svg>

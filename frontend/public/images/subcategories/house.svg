@@ -1,0 +1,16 @@
+<svg width="960" height="540" viewBox="0 0 960 540" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g7" x1="0" y1="0" x2="960" y2="540" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0F3A2A"/>
+      <stop offset="1" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" rx="30" fill="url(#g7)"/>
+  <rect x="80" y="380" width="40" height="90" fill="#FFFFFF22"/>
+  <rect x="140" y="330" width="40" height="140" fill="#FFFFFF22"/>
+  <rect x="200" y="350" width="40" height="120" fill="#FFFFFF22"/>
+  <rect x="260" y="290" width="40" height="180" fill="#FFFFFF22"/>
+  <text x="72" y="145" fill="#D7FFF0" font-family="Space Grotesk, sans-serif" font-size="34" font-weight="600">SUBCATEGORY</text>
+  <text x="72" y="285" fill="#FFFFFF" font-family="Space Grotesk, sans-serif" font-size="114" font-weight="700">HOUSE</text>
+  <text x="72" y="350" fill="#D7FFE9" font-family="IBM Plex Mono, monospace" font-size="26">4x4 kick / club lead / festival energy</text>
+</svg>
