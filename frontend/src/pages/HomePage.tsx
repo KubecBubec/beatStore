@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ApiError, api } from "../lib/api";
+import type { LucideIcon } from "lucide-react";
+import { Gauge, BadgeCheck, ShieldCheck, Crown } from "lucide-react";
+import { api } from "../lib/api";
 import { resolveMediaUrl } from "../lib/media";
 import { producerHighlights, valuePills } from "../data/demo";
-import { AudioPreviewPlayer } from "../components/AudioPreviewPlayer";
+import { TrackCatalog } from "../components/TrackCatalog";
 import {
   trackCategories,
   type TrackCategory,
@@ -12,23 +14,19 @@ import {
 
 type Track = {
   id: string;
-  slug?: string;
-  title: string;
-  priceEur: string;
-  coverUrl?: string | null;
-  previewUrl?: string | null;
-  description?: string | null;
   metadata?: {
-    bpm?: number;
-    key?: string;
     genre?: string;
-    mood?: string;
     categoryId?: string;
     subcategoryId?: string;
   } | null;
 };
 
-const coverFallback = "/images/cover-default.svg";
+const whyIconById: Record<string, LucideIcon> = {
+  quality: Gauge,
+  license: BadgeCheck,
+  delivery: ShieldCheck,
+  exclusive: Crown
+};
 
 function resolveTaxonomyImage(url: string): string {
   if (url.startsWith("/uploads/")) {
@@ -44,30 +42,17 @@ function formatTrackCountLabel(count: number): string {
 export function HomePage() {
   const [tracks, setTracks] = useState<Track[]>([]);
   const [taxonomyCategories, setTaxonomyCategories] = useState<TrackCategory[]>(trackCategories);
-  const [loadingTracks, setLoadingTracks] = useState(true);
-  const [tracksError, setTracksError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     api<{ tracks: Track[] }>("/api/tracks")
       .then((data) => {
-        if (cancelled) return;
-        setTracks(data.tracks);
-        setTracksError(null);
+        if (!cancelled) setTracks(data.tracks);
       })
-      .catch((error: unknown) => {
-        if (cancelled) return;
-        if (error instanceof ApiError) {
-          setTracksError(error.message);
-        } else {
-          setTracksError("Nepodarilo sa načítať featured tracky.");
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setLoadingTracks(false);
-        }
+      .catch(() => {
+        if (!cancelled) setTracks([]);
       });
+
     return () => {
       cancelled = true;
     };
@@ -85,7 +70,6 @@ export function HomePage() {
       });
   }, []);
 
-  const featuredTracks = useMemo(() => tracks.slice(0, 4), [tracks]);
   const categoryHighlights = useMemo(() => {
     const counts = new Map<string, number>();
     for (const track of tracks) {
@@ -110,56 +94,26 @@ export function HomePage() {
       });
 
     const populated = categoriesWithCounts.filter((category) => category.count > 0);
-    if (populated.length) {
-      return populated.slice(0, 6);
-    }
+    if (populated.length) return populated.slice(0, 6);
     return categoriesWithCounts.slice(0, 6);
   }, [tracks, taxonomyCategories]);
 
   return (
     <section className="home-wrap">
-      <div className="hero hero-grid">
-        <div className="hero-copy">
-          <p className="tag">BEATSTORE ESHOP</p>
-          <h1>Originálne beaty pre rap, drill a modern pop projekty.</h1>
-          <p>
-            Predávaj a nakupuj tracky s okamžitým odomknutím downloadu. Každý beat má prehrateľnú
-            ukážku, jasnú licenciu a pripravený checkout.
-          </p>
-          <div className="actions">
-            <Link to="/tracks" className="btn">
-              Vypočuť katalóg
-            </Link>
-            <Link to="/account/profile" className="btn ghost">
-              Môj profil
-            </Link>
-          </div>
-        </div>
-        <div className="hero-media">
-          <img src="/images/hero-studio.svg" alt="Beat producer studio setup" className="hero-image" />
+      <div className="section-head" data-reveal>
+        <div className="section-head-copy">
+          <span className="section-kicker">Explore</span>
+          <h2>Kategorie</h2>
         </div>
       </div>
-
-      <div className="pill-row">
-        {valuePills.map((pill) => (
-          <span key={pill} className="pill">
-            {pill}
-          </span>
-        ))}
-      </div>
-
-      <div className="section-head">
-        <h2>Kategórie</h2>
-        <Link to="/tracks">Otvoriť katalóg</Link>
-      </div>
-      <div className="home-category-strip">
+      <div className="home-category-strip" data-reveal>
         {categoryHighlights.map((category) => (
           <Link
             key={category.id}
-            to={`/tracks?category=${encodeURIComponent(category.id)}`}
+            to={`/?category=${encodeURIComponent(category.id)}#track-catalog`}
             className="home-category-card"
           >
-            <img src={resolveTaxonomyImage(category.imageUrl)} alt={`${category.label} kategória`} />
+            <img src={resolveTaxonomyImage(category.imageUrl)} alt={`${category.label} kategoria`} />
             <div className="home-category-overlay">
               <strong>{category.label}</strong>
               <small>{formatTrackCountLabel(category.count)}</small>
@@ -168,80 +122,46 @@ export function HomePage() {
         ))}
       </div>
 
-      <div className="section-head">
-        <h2>Odporúčané tracky</h2>
-        <Link to="/tracks">Zobraziť všetky tracky</Link>
-      </div>
-      <div className="grid home-featured-grid">
-        {loadingTracks && (
-          <article className="card">
-            <p>Načítavam reálne tracky...</p>
-          </article>
-        )}
-        {!loadingTracks && tracksError && (
-          <article className="card">
-            <p>{tracksError}</p>
-          </article>
-        )}
-        {!loadingTracks && !tracksError && !featuredTracks.length && (
-          <article className="card">
-            <h3>Zatiaľ nie sú publikované tracky</h3>
-            <p>Publikuj track v admine a automaticky sa zobrazí aj na domovskej stránke.</p>
-          </article>
-        )}
-        {!loadingTracks &&
-          !tracksError &&
-          featuredTracks.map((track) => {
-            const coverUrl = resolveMediaUrl(track.coverUrl) ?? coverFallback;
-            const previewUrl = resolveMediaUrl(track.previewUrl);
-            return (
-              <article key={track.id} className="card track-card">
-                <img className="track-cover" src={coverUrl} alt={`${track.title} cover`} />
-                <h3>{track.title}</h3>
-                <p>{track.metadata?.genre ?? "Beat"}</p>
-                <p>{track.priceEur} EUR</p>
-                <small>
-                  {track.metadata?.bpm ?? "-"} BPM | {track.metadata?.key ?? "-"} |{" "}
-                  {track.metadata?.mood ?? "Universal"}
-                </small>
-                {track.description ? <p>{track.description}</p> : null}
-                {previewUrl ? (
-                  <AudioPreviewPlayer src={previewUrl} />
-                ) : (
-                  <p className="hint">Ukážka nie je dostupná.</p>
-                )}
-                <Link to={`/tracks/${track.slug || track.id}`}>Otvoriť detail</Link>
-              </article>
-            );
-          })}
-      </div>
+      <TrackCatalog id="track-catalog" />
 
-      <div className="section-head">
-        <h2>Prečo tento beatstore</h2>
-      </div>
-      <div className="why-grid">
-        {producerHighlights.map((item) => (
-          <article key={item.id} className="card why-card">
-            <div className="why-head">
-              <span className="why-icon" aria-hidden="true">
-                {item.icon}
-              </span>
-              <h3>{item.title}</h3>
-            </div>
-            <p>{item.body}</p>
-          </article>
+      <div className="pill-row" data-reveal>
+        {valuePills.map((pill) => (
+          <span key={pill} className="pill">
+            {pill}
+          </span>
         ))}
       </div>
 
-      <div className="cta-banner">
+      <div className="section-head" data-reveal>
+        <div className="section-head-copy">
+          <span className="section-kicker">Why us</span>
+          <h2>Preco tento beatstore</h2>
+        </div>
+      </div>
+      <div className="why-grid">
+        {producerHighlights.map((item) => {
+          const Icon = whyIconById[item.id] ?? ShieldCheck;
+          return (
+            <article key={item.id} className="card why-card" data-reveal>
+              <div className="why-head">
+                <span className="why-icon" aria-hidden="true">
+                  <Icon size={18} strokeWidth={2.1} />
+                </span>
+                <h3>{item.title}</h3>
+              </div>
+              <p>{item.body}</p>
+            </article>
+          );
+        })}
+      </div>
+
+      <div className="cta-banner" data-reveal>
         <div>
-          <h3>Chceš custom beat na mieru?</h3>
-          <p>
-            Pošli referenciu, BPM, tonalitu a vibe. Spätne dostaneš demo ukážku a kalkuláciu ceny.
-          </p>
+          <h3>Chces custom beat na mieru?</h3>
+          <p>Posli referenciu, BPM, tonalitu a vibe. Spatne dostanes demo ukazku a kalkulaciu ceny.</p>
         </div>
         <Link to="/contact" className="btn">
-          Kontaktovať producenta
+          Kontaktovat producenta
         </Link>
       </div>
     </section>

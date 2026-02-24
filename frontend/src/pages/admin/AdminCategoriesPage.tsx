@@ -80,7 +80,7 @@ export function AdminCategoriesPage() {
             : data.categories[0]?.id ?? null;
       setSelectedCategoryId(nextSelected);
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Nepodarilo sa načítať kategórie.");
+      setMessage(e instanceof Error ? e.message : "Nepodarilo sa nacitat kategorie.");
     } finally {
       setLoading(false);
     }
@@ -110,7 +110,7 @@ export function AdminCategoriesPage() {
   async function addCategory() {
     const label = addForm.label.trim();
     if (!label) {
-      setMessage("Názov kategórie je povinný.");
+      setMessage("Nazov kategorie je povinny.");
       return;
     }
 
@@ -133,7 +133,7 @@ export function AdminCategoriesPage() {
     }
     const body = (await res.json()) as { categoryId?: string };
     setAddForm({ label: "", description: "", imageUrl: "", imageFile: null });
-    setMessage("Kategória bola pridaná.");
+    setMessage("Kategoria bola pridana.");
     await loadCategories(body.categoryId);
   }
 
@@ -141,7 +141,7 @@ export function AdminCategoriesPage() {
     if (!selectedCategory) return;
     const label = editForm.label.trim();
     if (!label) {
-      setMessage("Názov kategórie je povinný.");
+      setMessage("Nazov kategorie je povinny.");
       return;
     }
 
@@ -162,19 +162,19 @@ export function AdminCategoriesPage() {
       setMessage(await readApiError(res));
       return;
     }
-    setMessage("Kategória bola aktualizovaná.");
+    setMessage("Kategoria bola aktualizovana.");
     await loadCategories(selectedCategory.id);
   }
 
   async function removeCategory() {
     if (!selectedCategory) return;
     if (selectedCategory.id === "other") {
-      setMessage("Kategória 'other' sa nedá odstrániť.");
+      setMessage("Kategoriu 'other' nie je mozne odstranit.");
       return;
     }
     const hasSubcategories = selectedCategory.subcategories.length > 0;
     if (hasSubcategories && !deleteTargetCategoryId) {
-      setMessage("Vyber cieľovú kategóriu pre presun podkategórií.");
+      setMessage("Vyber cielovu kategoriu pre presun podkategorii.");
       return;
     }
 
@@ -190,14 +190,14 @@ export function AdminCategoriesPage() {
       setMessage(await readApiError(res));
       return;
     }
-    setMessage("Kategória bola odstránená.");
+    setMessage("Kategoria bola odstranena.");
     await loadCategories();
   }
 
   async function moveSubcategory(sourceCategoryId: string, subcategoryId: string) {
     const targetCategoryId = moveTargets[subcategoryId];
     if (!targetCategoryId || targetCategoryId === sourceCategoryId) {
-      setMessage("Vyber inú cieľovú kategóriu.");
+      setMessage("Vyber inu cielovu kategoriu.");
       return;
     }
 
@@ -216,7 +216,7 @@ export function AdminCategoriesPage() {
       setMessage(await readApiError(res));
       return;
     }
-    setMessage("Podkategória bola presunutá.");
+    setMessage("Podkategoria bola presunuta.");
     await loadCategories(sourceCategoryId);
   }
 
@@ -224,48 +224,53 @@ export function AdminCategoriesPage() {
     <section className="page-card">
       <div className="actions">
         <button type="button" className="ghost" onClick={() => navigate(-1)}>
-          Krok o stránku späť
+          Krok o stranku spat
         </button>
       </div>
-      <h2>Správa kategórií</h2>
+      <h2>Sprava kategorii</h2>
       <p>
-        Môžeš pridať alebo odstrániť kategóriu, upraviť popis a obrázok kategórie a presúvať
-        podkategórie medzi kategóriami.
+        Mozes pridat alebo odstranit kategoriu, upravit popis a obrazok kategorie a presuvat
+        podkategorie medzi kategoriami.
       </p>
       {message && <p>{message}</p>}
 
-      <article className="page-card">
-        <h3>Pridať kategóriu</h3>
-        <div className="form">
-          <input
-            value={addForm.label}
-            onChange={(e) => setAddForm((prev) => ({ ...prev, label: e.target.value }))}
-            placeholder="Názov kategórie"
-          />
-          <input
-            value={addForm.description}
-            onChange={(e) => setAddForm((prev) => ({ ...prev, description: e.target.value }))}
-            placeholder="Popis kategórie"
-          />
-          <input
-            value={addForm.imageUrl}
-            onChange={(e) => setAddForm((prev) => ({ ...prev, imageUrl: e.target.value }))}
-            placeholder="URL obrázku (voliteľné)"
-          />
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(e) => setAddForm((prev) => ({ ...prev, imageFile: e.target.files?.[0] ?? null }))}
-          />
-          <button type="button" onClick={addCategory} disabled={saving}>
-            {saving ? "Ukladám..." : "Pridať kategóriu"}
-          </button>
-        </div>
-      </article>
+      <details className="admin-collapsible">
+        <summary>
+          <span>Pridat kategoriu</span>
+          <small className="hint">Rozbalit formular</small>
+        </summary>
+        <article className="page-card admin-collapsible-body">
+          <div className="form">
+            <input
+              value={addForm.label}
+              onChange={(e) => setAddForm((prev) => ({ ...prev, label: e.target.value }))}
+              placeholder="Nazov kategorie"
+            />
+            <input
+              value={addForm.description}
+              onChange={(e) => setAddForm((prev) => ({ ...prev, description: e.target.value }))}
+              placeholder="Popis kategorie"
+            />
+            <input
+              value={addForm.imageUrl}
+              onChange={(e) => setAddForm((prev) => ({ ...prev, imageUrl: e.target.value }))}
+              placeholder="URL obrazku (volitelne)"
+            />
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => setAddForm((prev) => ({ ...prev, imageFile: e.target.files?.[0] ?? null }))}
+            />
+            <button type="button" onClick={addCategory} disabled={saving}>
+              {saving ? "Ukladam..." : "Pridat kategoriu"}
+            </button>
+          </div>
+        </article>
+      </details>
 
       <div className="admin-layout">
         <div className="admin-orders-list">
-          {loading && <p>Načítavam kategórie...</p>}
+          {loading && <p>Nacitavam kategorie...</p>}
           {!loading &&
             categories.map((category) => (
               <button
@@ -277,29 +282,29 @@ export function AdminCategoriesPage() {
                 <img
                   className="category-thumb"
                   src={resolveCategoryImage(category.imageUrl || "/images/cover-default.svg")}
-                  alt={`${category.label} obrázok`}
+                  alt={`${category.label} obrazok`}
                 />
                 <strong>{category.label}</strong>
                 <span>{category.id}</span>
-                <span>{category.subcategories.length} podkategórií</span>
+                <span>{category.subcategories.length} podkategorii</span>
               </button>
             ))}
         </div>
 
         <div className="admin-order-detail">
-          {!selectedCategory && <p>Vyber kategóriu zo zoznamu.</p>}
+          {!selectedCategory && <p>Vyber kategoriu zo zoznamu.</p>}
           {selectedCategory && (
             <div className="form">
-              <h3>Upraviť kategóriu: {selectedCategory.label}</h3>
+              <h3>Upravit kategoriu: {selectedCategory.label}</h3>
               <img
                 className="category-preview-full"
                 src={resolveCategoryImage(editForm.imageUrl || "/images/cover-default.svg")}
-                alt={`${selectedCategory.label} náhľad`}
+                alt={`${selectedCategory.label} nahlad`}
               />
               <input
                 value={editForm.label}
                 onChange={(e) => setEditForm((prev) => ({ ...prev, label: e.target.value }))}
-                placeholder="Názov"
+                placeholder="Nazov"
               />
               <input
                 value={editForm.description}
@@ -309,7 +314,7 @@ export function AdminCategoriesPage() {
               <input
                 value={editForm.imageUrl}
                 onChange={(e) => setEditForm((prev) => ({ ...prev, imageUrl: e.target.value }))}
-                placeholder="URL obrázku"
+                placeholder="URL obrazku"
               />
               <input
                 type="file"
@@ -318,11 +323,11 @@ export function AdminCategoriesPage() {
               />
 
               <button type="button" onClick={saveCategory} disabled={saving}>
-                {saving ? "Ukladám..." : "Uložiť kategóriu"}
+                {saving ? "Ukladam..." : "Ulozit kategoriu"}
               </button>
 
-              <h4>Presun podkategórií</h4>
-              {!selectedCategory.subcategories.length && <p>V tejto kategórii nie sú podkategórie.</p>}
+              <h4>Presun podkategorii</h4>
+              {!selectedCategory.subcategories.length && <p>V tejto kategorii nie su podkategorie.</p>}
               {selectedCategory.subcategories.map((subcategory) => (
                 <div key={subcategory.id} className="inline-row">
                   <span className="pill">{subcategory.label}</span>
@@ -335,7 +340,7 @@ export function AdminCategoriesPage() {
                       }))
                     }
                   >
-                    <option value="">Vyber cieľovú kategóriu</option>
+                    <option value="">Vyber cielovu kategoriu</option>
                     {categories
                       .filter((category) => category.id !== selectedCategory.id)
                       .map((category) => (
@@ -350,20 +355,20 @@ export function AdminCategoriesPage() {
                     onClick={() => void moveSubcategory(selectedCategory.id, subcategory.id)}
                     disabled={saving}
                   >
-                    Presunúť
+                    Presunut
                   </button>
                 </div>
               ))}
 
-              <h4>Odstrániť kategóriu</h4>
+              <h4>Odstranit kategoriu</h4>
               <p className="hint">
-                Pri odstránení sa podkategórie presunú do zvolenej cieľovej kategórie.
+                Pri odstraneni sa podkategorie presunu do zvolenej cielovej kategorie.
               </p>
               <select
                 value={deleteTargetCategoryId}
                 onChange={(e) => setDeleteTargetCategoryId(e.target.value)}
               >
-                <option value="">Vyber cieľovú kategóriu</option>
+                <option value="">Vyber cielovu kategoriu</option>
                 {categories
                   .filter((category) => category.id !== selectedCategory.id)
                   .map((category) => (
@@ -373,7 +378,7 @@ export function AdminCategoriesPage() {
                   ))}
               </select>
               <button type="button" className="ghost" onClick={removeCategory} disabled={saving}>
-                Odstrániť kategóriu
+                Odstranit kategoriu
               </button>
             </div>
           )}

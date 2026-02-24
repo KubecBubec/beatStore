@@ -12,14 +12,14 @@ export function LoginPage({ isLoggedIn, userEmail, onLogout, logoutPending = fal
   if (isLoggedIn) {
     return (
       <section className="page-card login-card">
-        <h2>Už si prihlásený</h2>
-        <p>Aktívne konto: {userEmail}</p>
+        <h2>Uz si prihlaseny</h2>
+        <p>Aktivne konto: {userEmail}</p>
         <div className="actions">
           <Link to="/account/profile" className="btn">
-            Otvoriť profil
+            Otvorit profil
           </Link>
           <button type="button" className="ghost" onClick={onLogout} disabled={logoutPending}>
-            {logoutPending ? "Odhlasujem..." : "Odhlásiť sa"}
+            {logoutPending ? "Odhlasujem..." : "Odhlasit sa"}
           </button>
         </div>
       </section>
@@ -28,15 +28,15 @@ export function LoginPage({ isLoggedIn, userEmail, onLogout, logoutPending = fal
 
   return (
     <section className="page-card login-card">
-      <h2>Prihlásenie</h2>
+      <h2>Prihlasenie</h2>
       <p>
-        Pre nákup trackov, uloženie histórie objednávok a prístup k download linkom sa prihlás cez
-        Google účet.
+        Pre nakup trackov, ulozenie historie objednavok a pristup k download linkom sa prihlas cez
+        Google ucet.
       </p>
       <a className="btn" href={`${API_URL}/api/auth/google`}>
-        Prihlásiť cez Google
+        Prihlasit cez Google
       </a>
-      <p className="hint">Po prihlásení budeš presmerovaný do svojho profilu.</p>
+      <p className="hint">Po prihlaseni budes presmerovany do svojho profilu.</p>
     </section>
   );
 }

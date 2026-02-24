@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { ApiError, api } from "../lib/api";
 import { resolveMediaUrl } from "../lib/media";
 import { demoTracks } from "../data/demo";
@@ -19,6 +19,7 @@ const coverFallback = "/images/cover-default.svg";
 
 export function TrackDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [track, setTrack] = useState<Track | null>(null);
   const [isDemoTrack, setIsDemoTrack] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -138,6 +139,11 @@ export function TrackDetailPage() {
 
   return (
     <section className="page-card">
+      <div className="actions">
+        <button type="button" className="ghost" onClick={() => navigate(-1)}>
+          Spat
+        </button>
+      </div>
       <img className="track-cover detail-cover" src={coverUrl} alt={`${track.title} cover`} />
       <h2>{track.title}</h2>
       <p>Cena: {track.priceEur} EUR</p>

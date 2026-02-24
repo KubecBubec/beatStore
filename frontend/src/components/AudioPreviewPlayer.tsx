@@ -3,7 +3,9 @@ import { SyntheticEvent, useMemo, useState } from "react";
 type AudioPreviewPlayerProps = {
   src: string;
   durationPrefix?: string;
+  showDuration?: boolean;
   showProtectionHint?: boolean;
+  compact?: boolean;
 };
 
 function formatDuration(secondsInput: number): string {
@@ -21,11 +23,14 @@ function formatDuration(secondsInput: number): string {
 
 export function AudioPreviewPlayer({
   src,
-  durationPrefix = "Dĺžka ukážky",
-  showProtectionHint = true
+  durationPrefix = "Dlzka ukazky",
+  showDuration = true,
+  showProtectionHint = true,
+  compact = false
 }: AudioPreviewPlayerProps) {
   const [duration, setDuration] = useState<number | null>(null);
   const [hasError, setHasError] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
 
   function updateDuration(event: SyntheticEvent<HTMLAudioElement>) {
     const seconds = event.currentTarget.duration;
@@ -36,13 +41,24 @@ export function AudioPreviewPlayer({
   }
 
   const durationLabel = useMemo(() => {
-    if (hasError) return "Neznáme";
-    if (duration == null) return "Načítavam...";
+    if (hasError) return "Nezname";
+    if (duration == null) return "Nacitavam...";
     return formatDuration(duration);
   }, [duration, hasError]);
 
   return (
-    <div className="audio-preview-player">
+    <div className={`audio-preview-player ${isPlaying ? "is-playing" : ""} ${compact ? "is-compact" : ""}`}>
+      {!compact ? (
+        <div className="audio-status-row" aria-hidden="true">
+          <span className="audio-live-dot" />
+          <span className="audio-eq">
+            <i />
+            <i />
+            <i />
+          </span>
+        </div>
+      ) : null}
+
       <audio
         controls
         preload="metadata"
@@ -52,13 +68,20 @@ export function AudioPreviewPlayer({
         onDurationChange={updateDuration}
         onError={() => setHasError(true)}
         onContextMenu={(event) => event.preventDefault()}
+        onPlay={() => setIsPlaying(true)}
+        onPause={() => setIsPlaying(false)}
+        onEnded={() => setIsPlaying(false)}
       />
-      <small className="hint audio-duration">
-        {durationPrefix}: {durationLabel}
-      </small>
+
+      {showDuration ? (
+        <small className="hint audio-duration">
+          {durationPrefix}: {durationLabel}
+        </small>
+      ) : null}
+
       {showProtectionHint ? (
         <small className="hint audio-protection">
-          Ukážka je dostupná iba na streamovanie, priame stiahnutie je blokované.
+          Ukazka je dostupna iba na streamovanie, priame stiahnutie je blokovane.
         </small>
       ) : null}
     </div>

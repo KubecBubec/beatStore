@@ -3,13 +3,13 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ApiError, api } from "../lib/api";
 import { resolveMediaUrl } from "../lib/media";
 import { demoTracks } from "../data/demo";
-import { AudioPreviewPlayer } from "../components/AudioPreviewPlayer";
 import {
   trackCategories,
   uncategorizedSubcategory,
   type TrackCategory,
   resolveTrackTaxonomyWithExplicit
 } from "../data/categories";
+import { AudioPreviewPlayer } from "./AudioPreviewPlayer";
 
 type Track = {
   id: string;
@@ -38,6 +38,13 @@ type DecoratedTrack = Track & {
 
 type SortOption = "relevance" | "title-asc" | "price-asc" | "price-desc";
 
+type TrackCatalogProps = {
+  id?: string;
+  className?: string;
+  title?: string;
+  description?: string;
+};
+
 const coverFallback = "/images/cover-default.svg";
 
 function parsePriceEur(value: string): number {
@@ -52,30 +59,48 @@ function parseSortOption(value: string | null): SortOption {
   return "relevance";
 }
 
-export function TracksPage() {
+function parseFilterValue(value: string | null): string {
+  return (value ?? "all").trim() || "all";
+}
+
+export function TrackCatalog({
+  id,
+  className = "page-card",
+  title = "Katalog trackov",
+}: TrackCatalogProps) {
   const [searchParams] = useSearchParams();
   const [tracks, setTracks] = useState<Track[]>([]);
+  const [loadingTracks, setLoadingTracks] = useState(true);
   const [taxonomyCategories, setTaxonomyCategories] = useState<TrackCategory[]>(trackCategories);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState<string>(() => (searchParams.get("q") ?? "").trim());
-  const [selectedCategory, setSelectedCategory] = useState<string>(
-    () => (searchParams.get("category") ?? "all").trim() || "all"
-  );
+  const [selectedCategory, setSelectedCategory] = useState<string>(() => parseFilterValue(searchParams.get("category")));
   const [selectedSubcategory, setSelectedSubcategory] = useState<string>(
-    () => (searchParams.get("subcategory") ?? "all").trim() || "all"
+    () => parseFilterValue(searchParams.get("subcategory"))
   );
   const [sortBy, setSortBy] = useState<SortOption>(() => parseSortOption(searchParams.get("sort")));
 
   useEffect(() => {
+    let cancelled = false;
     api<{ tracks: Track[] }>("/api/tracks")
-      .then((data) => setTracks(data.tracks))
+      .then((data) => {
+        if (!cancelled) setTracks(data.tracks);
+      })
       .catch((e) => {
+        if (cancelled) return;
         if (e instanceof ApiError) {
           setError(e.message);
           return;
         }
-        setError("Nepodarilo sa načítať tracky.");
+        setError("Nepodarilo sa nacitat tracky.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingTracks(false);
       });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -89,6 +114,13 @@ export function TracksPage() {
         // fallback to static taxonomy
       });
   }, []);
+
+  useEffect(() => {
+    setSearch((searchParams.get("q") ?? "").trim());
+    setSelectedCategory(parseFilterValue(searchParams.get("category")));
+    setSelectedSubcategory(parseFilterValue(searchParams.get("subcategory")));
+    setSortBy(parseSortOption(searchParams.get("sort")));
+  }, [searchParams]);
 
   const fallbackTracks: Track[] = useMemo(
     () =>
@@ -105,7 +137,7 @@ export function TracksPage() {
     []
   );
 
-  const dataSource = tracks.length ? tracks : fallbackTracks;
+  const dataSource = loadingTracks ? [] : tracks.length ? tracks : fallbackTracks;
 
   const decoratedTracks = useMemo<DecoratedTrack[]>(
     () =>
@@ -149,8 +181,8 @@ export function TracksPage() {
     if (categoryCounts.get("other") && !hasOther) {
       blocks.push({
         id: "other",
-        label: "Iné",
-        description: "Nezaradené alebo experimentálne beaty.",
+        label: "Ine",
+        description: "Nezaradene alebo experimentalne beaty.",
         imageUrl: "/images/subcategories/other.svg",
         subcategories: [uncategorizedSubcategory]
       });
@@ -283,40 +315,46 @@ export function TracksPage() {
   }
 
   return (
-    <section className="page-card">
-      <h2>Katalóg trackov</h2>
-      <p>
-        Rýchly výber: napíš názov, nastav kategóriu a hneď vidíš čisté výsledky v zozname.
-      </p>
+    <section id={id} className={`${className} track-catalog`} data-reveal>
+      <div className="catalog-head">
+        <div className="section-head-copy">
+          <span className="section-kicker">Discover</span>
+          <h2>{title}</h2>
+        </div>
+        <span className="catalog-volume">
+          {decoratedTracks.length} {decoratedTracks.length === 1 ? "track" : "trackov"}
+        </span>
+      </div>
+
       <div className="catalog-toolbar">
         <input
-          placeholder="Hľadať podľa názvu, žánru alebo moodu..."
+          placeholder="Hladaj podla nazvu, zanru alebo moodu..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
         <select value={selectedCategory} onChange={(e) => handleCategoryPick(e.target.value)}>
-          <option value="all">Kategória: všetky ({decoratedTracks.length})</option>
+          <option value="all">Kategoria: vsetky ({decoratedTracks.length})</option>
           {categoryBlocks
             .filter((category) => (categoryCounts.get(category.id) ?? 0) > 0 || category.id === selectedCategory)
             .map((category) => (
               <option key={category.id} value={category.id}>
-                Kategória: {category.label} ({categoryCounts.get(category.id) ?? 0})
+                Kategoria: {category.label} ({categoryCounts.get(category.id) ?? 0})
               </option>
             ))}
         </select>
         <select value={selectedSubcategory} onChange={(e) => setSelectedSubcategory(e.target.value)}>
-          <option value="all">Podkategória: všetky</option>
+          <option value="all">Podkategoria: vsetky</option>
           {subcategoryOptions.map((option) => (
             <option key={option.id} value={option.id}>
-              Podkategória: {option.label} ({option.count})
+              Podkategoria: {option.label} ({option.count})
             </option>
           ))}
         </select>
         <select value={sortBy} onChange={(e) => setSortBy(e.target.value as SortOption)}>
-          <option value="relevance">Zoradenie: relevantnosť</option>
-          <option value="title-asc">Zoradenie: názov A-Z</option>
-          <option value="price-asc">Zoradenie: cena od najnižšej</option>
-          <option value="price-desc">Zoradenie: cena od najvyššej</option>
+          <option value="relevance">Zoradenie: relevantnost</option>
+          <option value="title-asc">Zoradenie: nazov A-Z</option>
+          <option value="price-asc">Zoradenie: cena od najnizsej</option>
+          <option value="price-desc">Zoradenie: cena od najvyssej</option>
         </select>
         <button type="button" className="ghost" onClick={resetFilters}>
           Reset filtrov
@@ -329,7 +367,7 @@ export function TracksPage() {
           className={`category-chip ${selectedCategory === "all" ? "is-active" : ""}`}
           onClick={() => handleCategoryPick("all")}
         >
-          Všetky
+          Vsetky
         </button>
         {categoryBlocks
           .filter((category) => (categoryCounts.get(category.id) ?? 0) > 0)
@@ -348,46 +386,58 @@ export function TracksPage() {
       {error && <p>{error}</p>}
 
       <p className="hint">
-        Výsledky: {filteredAndSorted.length} z {decoratedTracks.length} | Kategória:{" "}
+        Vysledky: {filteredAndSorted.length} z {decoratedTracks.length} | Kategoria:{" "}
         {selectedCategory === "all"
-          ? "Všetky"
-          : categoryBlocks.find((category) => category.id === selectedCategory)?.label ?? "Všetky"}{" "}
-        | Podkategória:{" "}
+          ? "Vsetky"
+          : categoryBlocks.find((category) => category.id === selectedCategory)?.label ?? "Vsetky"}{" "}
+        | Podkategoria:{" "}
         {selectedSubcategory === "all"
-          ? "Všetky"
-          : subcategoryOptions.find((option) => option.id === selectedSubcategory)?.label ?? "Všetky"}
+          ? "Vsetky"
+          : subcategoryOptions.find((option) => option.id === selectedSubcategory)?.label ?? "Vsetky"}
       </p>
 
       <div className="track-list track-quick-list">
-        {!filteredAndSorted.length && (
+        {loadingTracks &&
+          Array.from({ length: 4 }).map((_, index) => (
+            <article key={`skeleton-${index}`} className="card track-list-item track-quick-item track-skeleton">
+              <div className="track-cover track-list-cover track-quick-cover skeleton-block" />
+              <div className="track-list-main track-quick-main">
+                <div className="skeleton-line skeleton-line-lg" />
+                <div className="skeleton-line skeleton-line-md" />
+                <div className="skeleton-line skeleton-line-sm" />
+                <div className="skeleton-line skeleton-line-xs" />
+              </div>
+            </article>
+          ))}
+        {!loadingTracks && !filteredAndSorted.length && (
           <article className="card">
-            <h3>Nič sa nenašlo</h3>
-            <p>Skús iný názov tracku, kategóriu alebo podkategóriu.</p>
+            <h3>Nic sa nenaslo</h3>
+            <p>Skus iny nazov tracku, kategoriu alebo podkategoriu.</p>
           </article>
         )}
         {filteredAndSorted.map((track) => {
           const coverUrl = resolveMediaUrl(track.coverUrl) ?? coverFallback;
           const previewUrl = resolveMediaUrl(track.previewUrl);
           return (
-            <article key={track.id} className="card track-list-item track-quick-item">
+            <article key={track.id} className="card track-list-item track-quick-item" data-reveal>
               <img className="track-cover track-list-cover track-quick-cover" src={coverUrl} alt={`${track.title} cover`} />
               <div className="track-list-main track-quick-main">
                 <div className="track-list-head">
                   <h3>{track.title}</h3>
                   <p className="track-price">{parsePriceEur(track.priceEur).toFixed(2)} EUR</p>
                 </div>
-                <p className="track-meta">
-                  {track.metadata?.genre ?? "Demo"} | {track.metadata?.bpm ?? "-"} BPM | {track.metadata?.key ?? "-"}{" "}
-                  | {track.metadata?.mood ?? "Universal"}
-                </p>
                 <div className="track-badge-row">
                   <span className="track-badge">{track.categoryLabel}</span>
                   <span className="track-badge">{track.subcategoryLabel}</span>
                 </div>
-                {previewUrl ? <AudioPreviewPlayer src={previewUrl} /> : <p className="hint">Ukážka nie je dostupná.</p>}
+                {previewUrl ? (
+                  <AudioPreviewPlayer src={previewUrl} compact showDuration={false} showProtectionHint={false} />
+                ) : (
+                  <p className="hint">Ukazka nie je dostupna.</p>
+                )}
                 <div className="actions">
                   <Link className="btn small-btn" to={`/tracks/${track.slug || track.id}`}>
-                    Detail a kúpiť
+                    Detail a kupit
                   </Link>
                 </div>
               </div>

@@ -129,7 +129,6 @@ export const valuePills = [
 
 export type ProducerHighlight = {
   id: string;
-  icon: string;
   title: string;
   body: string;
 };
@@ -137,25 +136,21 @@ export type ProducerHighlight = {
 export const producerHighlights: ProducerHighlight[] = [
   {
     id: "quality",
-    icon: "MX",
     title: "Mix a mastering pripravený na release",
     body: "Každý beat je spracovaný tak, aby si vedel nahrávať vokál bez ďalších technických krokov."
   },
   {
     id: "license",
-    icon: "LC",
     title: "Licencia jasne pri každom tracku",
     body: "Presne vieš, čo môžeš použiť komerčne a aký rozsah práv získavaš po nákupe."
   },
   {
     id: "delivery",
-    icon: "DL",
     title: "Rýchle doručenie a kontrola objednávok",
     body: "Po potvrdení platby sa objednávka odomkne v profile s históriou a bezpečným stiahnutím."
   },
   {
     id: "exclusive",
-    icon: "EX",
     title: "Exkluzívne predaje bez konfliktu",
     body: "Exkluzívny beat sa po predaji vyradí z ponuky, takže ostáva iba pre jedného kupujúceho."
   }

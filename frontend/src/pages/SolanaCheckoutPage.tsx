@@ -303,7 +303,7 @@ export function SolanaCheckoutPage() {
       <section className="page-card">
         <h2>Solana checkout</h2>
         <p>{message ?? "Track sa nenašiel."}</p>
-        <Link to="/tracks" className="btn ghost">
+        <Link to="/#track-catalog" className="btn ghost">
           Späť na katalóg
         </Link>
       </section>
